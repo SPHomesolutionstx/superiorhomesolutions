@@ -85,8 +85,16 @@ async function test(browser,size){
     assert.equal(await menu.getAttribute('aria-expanded'),'true');
     await menu.click();
   }
-  // A service card should take the customer to the consultation and preselect their project.
+  // The service card opens the corresponding detail page and its CTA preselects the project.
+  const expectedRoutes=["/custom-closets.html","/custom-pantries.html","/garage-cabinets.html","/custom-built-ins.html","/home-offices.html","/laundry-rooms.html","/mudrooms.html"];
+  const cardLinks=await page.locator('#services .service-card').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
+  assert.deepEqual([...cardLinks].sort(),expectedRoutes.sort());
+  assert(await page.locator('#services a[href="/cabinet-hardware-trim.html"]').count()===1);
   await page.locator('#services .service-card').nth(4).click();
+  await page.waitForURL('**/garage-cabinets.html');
+  await page.locator('.hero a.cta').first().click();
+  await page.waitForURL('**/?service=garage#consult');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#consult button[aria-pressed="true"]')).some(x=>x.textContent.includes('Garage cabinets')));
   await page.waitForTimeout(250);
   assert.equal(await page.evaluate(()=>location.hash),'#consult','Service card did not navigate to consultation');
   assert((await page.locator('#consult button[aria-pressed="true"]').allTextContents()).some(x=>x.includes('Garage cabinets')),size.name+' garage service not preselected');
@@ -156,6 +164,31 @@ async function test(browser,size){
   await page.waitForURL('**/?service=closet#consult');
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#consult button[aria-pressed="true"]')).some(x=>x.textContent.includes('Closet')));
   await checkOverflow(page,size.name+' closet consultation');
+  // Verify each additional service in both languages on every tested viewport.
+  for(const item of [{"slug":"custom-pantries","key":"pantry","topic":"Pantry","en":"A pantry that makes every day easier.","es":"Una despensa que facilita cada día."},{"slug":"garage-cabinets","key":"garage","topic":"Garage cabinets","en":"Make room for more than your car.","es":"Haga espacio para mucho más que su auto."},{"slug":"custom-built-ins","key":"builtins","topic":"Built-ins / kitchen","en":"Cabinetry that feels like it belongs.","es":"Gabinetes que se sienten parte de su hogar."},{"slug":"home-offices","key":"office","topic":"Home office","en":"A workspace designed for focus.","es":"Un espacio de trabajo diseñado para concentrarse."},{"slug":"laundry-rooms","key":"laundry","topic":"Laundry / mudroom","en":"Make laundry feel less like a chore.","es":"Haga más sencillas las tareas de lavandería."},{"slug":"mudrooms","key":"mudroom","topic":"Laundry / mudroom","en":"A more organized welcome home.","es":"Una bienvenida a casa más organizada."},{"slug":"cabinet-hardware-trim","key":"hardware","topic":"Hardware / trim","en":"The details make the difference.","es":"Los detalles hacen la diferencia."}]){
+    await page.goto(BASE+'/'+item.slug+'.html',{waitUntil:'domcontentloaded'});
+    await page.getByRole('heading',{level:1,name:item.en}).waitFor();
+    await checkOverflow(page,size.name+' '+item.slug+' EN');
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://superiorhomesolutionstx.com/'+item.slug+'.html');
+    assert.deepEqual(await page.locator('main img').evaluateAll(async els=>{
+      const failed=[];await Promise.all(els.map(async im=>{im.loading='eager';try{await im.decode();if(im.naturalWidth<100)failed.push(im.src)}catch(e){failed.push(im.src)}}));return failed;
+    }),[],item.slug+' image failure');
+    if(size.width<=980){await page.locator('#menu summary').click();assert(await page.locator('#menu nav').isVisible());await page.keyboard.press('Escape');assert(!(await page.locator('#menu nav').isVisible()));}
+    await page.getByRole('button',{name:'Español'}).click();
+    assert.equal(await page.locator('html').getAttribute('lang'),'es');
+    assert(await page.getByRole('heading',{level:1,name:item.es}).isVisible());
+    await checkOverflow(page,size.name+' '+item.slug+' ES');
+    await page.locator('.faq summary').first().click();
+    assert(await page.locator('.faq details').first().getAttribute('open')!==null);
+    await shot(page,size.name+'-'+item.slug+'-es');
+    await page.locator('.hero a.cta').first().click();
+    await page.waitForURL('**/?service='+item.key+'#consult');
+    await page.waitForFunction(()=>document.documentElement.lang==='es' && document.querySelectorAll('#consult button[aria-pressed="true"]').length===1);
+    await page.getByRole('button',{name:'English'}).first().click();
+    await page.waitForFunction(topic=>Array.from(document.querySelectorAll('#consult button[aria-pressed="true"]')).some(x=>x.textContent.trim()===topic),item.topic);
+    await checkOverflow(page,size.name+' '+item.slug+' consultation');
+    console.log('PASS SERVICE '+size.name+' '+item.slug+' EN/ES');
+  }
   await page.goto(BASE+'/contact.html',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(500);
   await checkOverflow(page,size.name+' contact');
