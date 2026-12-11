@@ -1,5 +1,6 @@
 (function () {
   const ES = {
+    'Explore custom closets →': 'Explore los clósets a medida →',
     'Pantries': 'Despensas',
     'Previous photo': 'Foto anterior', 'Next photo': 'Foto siguiente',
     'Greater Austin, Texas': 'Área metropolitana de Austin, Texas',
