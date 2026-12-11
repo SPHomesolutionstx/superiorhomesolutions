@@ -149,6 +149,8 @@ async function test(browser,size){
     const failures=[];await Promise.all(els.map(async el=>{el.loading='eager';try{await el.decode();if(el.naturalWidth<100)failures.push(el.src)}catch(e){failures.push(el.src)}}));return failures;
   });
   assert.deepEqual(imageFailures,[],size.name+' closet image errors');
+  const closetPhotos=await page.locator('main img').evaluateAll(els=>els.map(e=>e.getAttribute('src')));
+  assert.equal(new Set(closetPhotos).size,closetPhotos.length,'Repeated closet photograph');
   if(size.width<=980){await page.locator('#menu summary').click();assert(await page.locator('#menu nav').isVisible());await page.keyboard.press('Escape');assert(!(await page.locator('#menu nav').isVisible()));}
   await page.getByRole('button',{name:'Español'}).click();
   await checkOverflow(page,size.name+' closets ES');
@@ -170,6 +172,12 @@ async function test(browser,size){
     await page.getByRole('heading',{level:1,name:item.en}).waitFor();
     await checkOverflow(page,size.name+' '+item.slug+' EN');
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://superiorhomesolutionstx.com/'+item.slug+'.html');
+    const servicePhotos=await page.locator('main img').evaluateAll(els=>els.map(e=>e.getAttribute('src')));
+    assert.equal(new Set(servicePhotos).size,servicePhotos.length,item.slug+' contains a repeated photo');
+    for(const f of await page.locator('.inspiration-photo').all()){
+      assert((await f.innerText()).includes('Design inspiration (not our installation)'),item.slug+' stock disclosure missing');
+      assert((await f.locator('img').getAttribute('src')).startsWith('/inspiration-'),item.slug+' stock image is not locally hosted');
+    }
     assert.deepEqual(await page.locator('main img').evaluateAll(async els=>{
       const failed=[];await Promise.all(els.map(async im=>{im.loading='eager';try{await im.decode();if(im.naturalWidth<100)failed.push(im.src)}catch(e){failed.push(im.src)}}));return failed;
     }),[],item.slug+' image failure');
