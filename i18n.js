@@ -1,5 +1,8 @@
 (function () {
   const ES = {
+    'Explore this service →': 'Explore este servicio →',
+    'Cabinet Hardware Installation · Trim & Finish Carpentry': 'Instalación de herrajes · Molduras y carpintería de acabado',
+    'Handyman Services': 'Servicios de mantenimiento',
     'Explore custom closets →': 'Explore los clósets a medida →',
     'Pantries': 'Despensas',
     'Previous photo': 'Foto anterior', 'Next photo': 'Foto siguiente',

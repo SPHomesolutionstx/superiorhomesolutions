@@ -138,7 +138,7 @@
 <script src="./support.js"></script>
 <script src="./lead-source.js"></script>
 <script defer src="./analytics.js"></script>
-<script src="i18n.js?v=closets-pilot-20261211"></script>
+<script src="i18n.js?v=services-20261211"></script>
 <script src="./image-slot.js" data-static-images></script>
 </head>
 <body>
@@ -293,7 +293,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
           <span style="font-size:11px;letter-spacing:.2em;color:#5C4332;font-weight:600;flex:0 0 auto">{{ s.num }}</span>
         </div>
         <p style="margin:0;font-size:14px;line-height:1.7;color:#44585A">{{ s.copy }}</p>
-        <sc-if value="{{ s.hasDetail }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;font-size:12px;letter-spacing:.10em;font-weight:600;border-bottom:1px solid #B08D57;padding-bottom:6px">Explore custom closets →</span></sc-if>
+        <sc-if value="{{ s.hasDetail }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;font-size:12px;letter-spacing:.10em;font-weight:600;border-bottom:1px solid #B08D57;padding-bottom:6px">Explore this service →</span></sc-if>
       </a>
     </sc-for>
   </div>
@@ -302,7 +302,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;justify-content:space-between">
       <div style="display:flex;flex-direction:column;gap:10px">
         <span style="font-size:11px;letter-spacing:.24em;color:#A38355;font-weight:600">ADDITIONAL SERVICES</span>
-        <p style="margin:0;font-size:14px;line-height:1.7;color:#44585A">Cabinet Hardware Installation · Trim &amp; Finish Carpentry · Handyman Services</p>
+        <p style="margin:0;font-size:14px;line-height:1.7;color:#44585A"><a href="/cabinet-hardware-trim.html" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Cabinet Hardware Installation · Trim &amp; Finish Carpentry</a> · <span>Handyman Services</span></p>
       </div>
       <a href="#consult" style="display:inline-block;border-bottom:1px solid #B08D57;color:#24484B;padding:10px 0;font-size:12px;letter-spacing:.12em;font-weight:600">DISCUSS YOUR PROJECT</a>
     </div>
@@ -580,14 +580,14 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
         <span style="font-size:11px;letter-spacing:.24em;color:#B08D57;font-weight:600;margin-bottom:6px">SERVICES</span>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Home offices</a>
+        <a href="/home-offices.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Home offices</a>
         <a href="/custom-closets.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Closets &amp; wardrobes</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Built-ins &amp; vanities</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Custom pantries</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Garage cabinets</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Laundry rooms</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Mudrooms &amp; entryways</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Hardware &amp; trim</a>
+        <a href="/custom-built-ins.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Built-ins &amp; vanities</a>
+        <a href="/custom-pantries.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Custom pantries</a>
+        <a href="/garage-cabinets.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Garage cabinets</a>
+        <a href="/laundry-rooms.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Laundry rooms</a>
+        <a href="/mudrooms.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Mudrooms &amp; entryways</a>
+        <a href="/cabinet-hardware-trim.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Hardware &amp; trim</a>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
         <span style="font-size:11px;letter-spacing:.24em;color:#B08D57;font-weight:600;margin-bottom:6px">COMPANY</span>
@@ -615,7 +615,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = { lang: localStorage.getItem('shs-lang') || 'en', scrolled: false, w: 1400, menu: false, filter: 'All', rev: 0, rating: '5.0',
-    f: { name: '', email: '', phone: '', zip: '', budget: '', msg: '', types: new URLSearchParams(location.search).get('service') === 'closet' ? ['Closet'] : [] }, tried: false, sent: false, sending: false };
+    f: { name: '', email: '', phone: '', zip: '', budget: '', msg: '', types: [({"closet":"Closet","pantry":"Pantry","garage":"Garage cabinets","builtins":"Built-ins / kitchen","office":"Home office","laundry":"Laundry / mudroom","mudroom":"Laundry / mudroom","hardware":"Hardware / trim"})[new URLSearchParams(location.search).get('service')]].filter(v=>typeof v==='string') }, tried: false, sent: false, sending: false };
 
   componentDidMount() {
     this.onScroll = () => {
@@ -629,7 +629,7 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.onResize);
     this.onResize(); this.onScroll();
     this.setupReveal();
-    if (location.hash === '#consult' && new URLSearchParams(location.search).get('service') === 'closet') {
+    if (location.hash === '#consult' && this.state.f.types.length > 0) {
       requestAnimationFrame(() => document.getElementById('consult')?.scrollIntoView({behavior:'instant'}));
     }
   }
@@ -733,7 +733,7 @@ class Component extends DCLogic {
         { slot: 'svc-garage', topic: 'Garage cabinets', num: '05', name: 'Garage Cabinets & Storage', ph: 'Garage cabinetry and workbench', copy: 'Cabinets, worktops and tool storage designed to keep your garage functional and organized.', src: 'svc-garage-full.webp', photoClass: 'service-photo-wide', fit: 'contain' },
         { slot: 'svc-laundry', topic: 'Laundry / mudroom', num: '06', name: 'Laundry Rooms', ph: 'Laundry room cabinetry and appliances', copy: 'Well-planned cabinets, shelves and storage that keep supplies within reach and make laundry easier.', src: 'svc-laundry-full.webp', photoClass: 'service-photo-wide', fit: 'contain' },
         { slot: 'svc-mudroom', topic: 'Laundry / mudroom', num: '07', name: 'Mudrooms & Entryways', ph: 'Mudroom bench and cabinetry', copy: 'Benches, hooks and closed storage that give shoes, bags and everyday essentials a place of their own.', src: 'svc-mudroom.jpg', photoClass: 'service-photo-portrait', fit: 'cover' },
-      ].map(svc => ({ ...svc, href: svc.topic === 'Closet' ? '/custom-closets.html' : '#consult', hasDetail: svc.topic === 'Closet', select: () => { if (svc.topic !== 'Closet') this.set('types', [svc.topic]); } })),
+      ].map(svc => ({ ...svc, href: ({"svc-walkin":"/custom-closets.html","svc-pantry":"/custom-pantries.html","svc-garage":"/garage-cabinets.html","svc-builtin":"/custom-built-ins.html","svc-office":"/home-offices.html","svc-laundry":"/laundry-rooms.html","svc-mudroom":"/mudrooms.html"})[svc.slot], hasDetail: true, select: () => {} })),
       filters: Object.keys(map).map(k => ({ label: k.toUpperCase(), bg: s.filter === k ? '#24484B' : 'transparent', fg: s.filter === k ? '#F5F1EA' : '#24484B', pick: () => this.setState({ filter: k }) })),
       projects: this.projects.map(p => { const on = !map[s.filter] || map[s.filter] === p.type, i = (s.pi || {})[p.key] || 0, len = p.imgs.length;
         return { ...p, op: on ? 1 : .28, filter: on ? 'none' : 'grayscale(1)', src: p.imgs[i], multi: len > 1, count: (i + 1) + ' / ' + len,
