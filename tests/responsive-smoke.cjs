@@ -130,6 +130,32 @@ async function test(browser,size){
   for(let y=0;y<total;y+=600){await page.evaluate(pos=>window.scrollTo(0,pos),y);await page.waitForTimeout(35);}
   await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(750);
   await shot(page,size.name+'-home');
+  const closetCard=page.locator('#services .service-card').nth(1);
+  assert.equal(await closetCard.getAttribute('href'),'/custom-closets.html','Closet card link missing');
+  await closetCard.click();
+  await page.waitForURL('**/custom-closets.html');
+  await checkOverflow(page,size.name+' closets EN');
+  assert(await page.getByRole('heading',{level:1,name:'A closet designed around your life.'}).isVisible());
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://superiorhomesolutionstx.com/custom-closets.html');
+  const imageFailures=await page.locator('main img').evaluateAll(async els=>{
+    const failures=[];await Promise.all(els.map(async el=>{el.loading='eager';try{await el.decode();if(el.naturalWidth<100)failures.push(el.src)}catch(e){failures.push(el.src)}}));return failures;
+  });
+  assert.deepEqual(imageFailures,[],size.name+' closet image errors');
+  if(size.width<=980){await page.locator('#menu summary').click();assert(await page.locator('#menu nav').isVisible());await page.keyboard.press('Escape');assert(!(await page.locator('#menu nav').isVisible()));}
+  await page.getByRole('button',{name:'Español'}).click();
+  await checkOverflow(page,size.name+' closets ES');
+  assert.equal(await page.locator('html').getAttribute('lang'),'es');
+  assert(await page.getByRole('heading',{level:1,name:'Un clóset diseñado para su forma de vivir.'}).isVisible());
+  await page.reload({waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('html').getAttribute('lang'),'es');
+  await page.getByRole('button',{name:'English'}).click();
+  await page.locator('.faq summary').first().click();
+  assert(await page.locator('.faq details').first().getAttribute('open')!==null,'FAQ did not open');
+  await shot(page,size.name+'-custom-closets');
+  await page.locator('.hero a.cta').first().click();
+  await page.waitForURL('**/?service=closet#consult');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#consult button[aria-pressed="true"]')).some(x=>x.textContent.includes('Closet')));
+  await checkOverflow(page,size.name+' closet consultation');
   await page.goto(BASE+'/contact.html',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(500);
   await checkOverflow(page,size.name+' contact');

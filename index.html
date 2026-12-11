@@ -138,7 +138,7 @@
 <script src="./support.js"></script>
 <script src="./lead-source.js"></script>
 <script defer src="./analytics.js"></script>
-<script src="i18n.js?v=pantry-granite"></script>
+<script src="i18n.js?v=closets-pilot-20261211"></script>
 <script src="./image-slot.js" data-static-images></script>
 </head>
 <body>
@@ -284,7 +284,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
   </div>
   <div class="service-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px">
     <sc-for list="{{ services }}" as="s" hint-placeholder-count="7">
-      <a class="service-card" href="#consult" onClick="{{ s.select }}" data-reveal="up" style="display:flex;flex-direction:column;gap:18px;color:#24484B">
+      <a class="service-card" href="{{ s.href }}" onClick="{{ s.select }}" data-reveal="up" style="display:flex;flex-direction:column;gap:18px;color:#24484B">
         <div class="service-photo {{ s.photoClass }}" style="overflow:hidden;background:#E4DDD1">
           <div style="width:100%;height:100%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.04)"><image-slot id="{{ s.slot }}" shape="rect" fit="{{ s.fit }}" placeholder="{{ s.ph }}" src="{{ s.src }}"></image-slot></div>
         </div>
@@ -293,6 +293,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
           <span style="font-size:11px;letter-spacing:.2em;color:#5C4332;font-weight:600;flex:0 0 auto">{{ s.num }}</span>
         </div>
         <p style="margin:0;font-size:14px;line-height:1.7;color:#44585A">{{ s.copy }}</p>
+        <sc-if value="{{ s.hasDetail }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;font-size:12px;letter-spacing:.10em;font-weight:600;border-bottom:1px solid #B08D57;padding-bottom:6px">Explore custom closets →</span></sc-if>
       </a>
     </sc-for>
   </div>
@@ -580,7 +581,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
       <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
         <span style="font-size:11px;letter-spacing:.24em;color:#B08D57;font-weight:600;margin-bottom:6px">SERVICES</span>
         <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Home offices</a>
-        <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Closets &amp; wardrobes</a>
+        <a href="/custom-closets.html" style="color:#E4DDD1" style-hover="color:#F5F1EA">Closets &amp; wardrobes</a>
         <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Built-ins &amp; vanities</a>
         <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Custom pantries</a>
         <a href="#services" style="color:#E4DDD1" style-hover="color:#F5F1EA">Garage cabinets</a>
@@ -614,7 +615,7 @@ header > div > a > span > span:first-child{padding-left:0!important;font-size:18
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = { lang: localStorage.getItem('shs-lang') || 'en', scrolled: false, w: 1400, menu: false, filter: 'All', rev: 0, rating: '5.0',
-    f: { name: '', email: '', phone: '', zip: '', budget: '', msg: '', types: [] }, tried: false, sent: false, sending: false };
+    f: { name: '', email: '', phone: '', zip: '', budget: '', msg: '', types: new URLSearchParams(location.search).get('service') === 'closet' ? ['Closet'] : [] }, tried: false, sent: false, sending: false };
 
   componentDidMount() {
     this.onScroll = () => {
@@ -628,6 +629,9 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.onResize);
     this.onResize(); this.onScroll();
     this.setupReveal();
+    if (location.hash === '#consult' && new URLSearchParams(location.search).get('service') === 'closet') {
+      requestAnimationFrame(() => document.getElementById('consult')?.scrollIntoView({behavior:'instant'}));
+    }
   }
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onResize);
@@ -729,7 +733,7 @@ class Component extends DCLogic {
         { slot: 'svc-garage', topic: 'Garage cabinets', num: '05', name: 'Garage Cabinets & Storage', ph: 'Garage cabinetry and workbench', copy: 'Cabinets, worktops and tool storage designed to keep your garage functional and organized.', src: 'svc-garage-full.webp', photoClass: 'service-photo-wide', fit: 'contain' },
         { slot: 'svc-laundry', topic: 'Laundry / mudroom', num: '06', name: 'Laundry Rooms', ph: 'Laundry room cabinetry and appliances', copy: 'Well-planned cabinets, shelves and storage that keep supplies within reach and make laundry easier.', src: 'svc-laundry-full.webp', photoClass: 'service-photo-wide', fit: 'contain' },
         { slot: 'svc-mudroom', topic: 'Laundry / mudroom', num: '07', name: 'Mudrooms & Entryways', ph: 'Mudroom bench and cabinetry', copy: 'Benches, hooks and closed storage that give shoes, bags and everyday essentials a place of their own.', src: 'svc-mudroom.jpg', photoClass: 'service-photo-portrait', fit: 'cover' },
-      ].map(svc => ({ ...svc, select: () => this.set('types', [svc.topic]) })),
+      ].map(svc => ({ ...svc, href: svc.topic === 'Closet' ? '/custom-closets.html' : '#consult', hasDetail: svc.topic === 'Closet', select: () => { if (svc.topic !== 'Closet') this.set('types', [svc.topic]); } })),
       filters: Object.keys(map).map(k => ({ label: k.toUpperCase(), bg: s.filter === k ? '#24484B' : 'transparent', fg: s.filter === k ? '#F5F1EA' : '#24484B', pick: () => this.setState({ filter: k }) })),
       projects: this.projects.map(p => { const on = !map[s.filter] || map[s.filter] === p.type, i = (s.pi || {})[p.key] || 0, len = p.imgs.length;
         return { ...p, op: on ? 1 : .28, filter: on ? 'none' : 'grayscale(1)', src: p.imgs[i], multi: len > 1, count: (i + 1) + ' / ' + len,
