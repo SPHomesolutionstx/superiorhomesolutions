@@ -242,7 +242,7 @@
     const root = n.shadowRoot; if (root) root.childNodes.forEach(applyNode);
     n.childNodes.forEach(applyNode);
   }
-  function run() { busy = true; applyNode(document.body); document.documentElement.lang = lang; busy = false; }
+  function run() { if (!document.body) return; busy = true; applyNode(document.body); document.documentElement.lang = lang; busy = false; }
   const mo = new MutationObserver(ms => { if (busy) return; busy = true; ms.forEach(m => { if (m.type === 'characterData') applyNode(m.target); else if (m.type === 'attributes') applyNode(m.target); else m.addedNodes.forEach(applyNode); }); busy = false; });
   function start() { run(); mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); }
   window.SHSi18n = {
