@@ -1,5 +1,42 @@
 (function () {
   const ES = {
+    "CUSTOM CLOSETS & CABINETRY · CENTRAL TEXAS": "CLÓSETS Y GABINETES A MEDIDA · CENTRO DE TEXAS",
+    "Made for your home.": "Hecho para su hogar.",
+    "Fitted to your life.": "Adaptado a su vida.",
+    "Custom closets, pantries and cabinetry, designed around what you need to store and installed with care. Serving Central Texas, from Georgetown and Austin to San Marcos and New Braunfels.": "Clósets, despensas y gabinetes a medida, diseñados según lo que necesita guardar e instalados con cuidado. Atendemos todo el centro de Texas, desde Georgetown y Austin hasta San Marcos y New Braunfels.",
+    "Our work": "Nuestro trabajo",
+    "SEE OUR WORK": "VER NUESTRO TRABAJO",
+    "Design inspiration for your next space. These concepts illustrate possibilities; they are not photographs of our completed installations.": "Inspiración para su próximo espacio. Estos conceptos muestran posibilidades; no son fotografías de nuestras instalaciones realizadas.",
+    "We are two craftsmen with more than a decade of custom closet experience each. Superior Home Solutions TX brings that hands-on experience to homes across Central Texas.": "Somos dos especialistas con más de una década de experiencia cada uno en clósets a medida. Superior Home Solutions TX lleva esa experiencia práctica a hogares de todo el centro de Texas.",
+    "Our background in closet and kitchen installation and finish carpentry shapes how we work: we measure carefully, plan around your home and make the final adjustments that bring everything together.": "Nuestra trayectoria en instalación de clósets y cocinas y carpintería de acabado guía nuestro trabajo: medimos con cuidado, planificamos según su hogar y hacemos los ajustes finales para que todo encaje.",
+    "What you can expect": "Qué puede esperar",
+    "from our team.": "de nuestro equipo.",
+    "A layout that works, a clear written scope and careful installation. Here is what that means for your project.": "Una distribución funcional, un alcance por escrito y una instalación cuidadosa. Esto es lo que significa para su proyecto.",
+    "We plan for drawer clearance, shelf support, existing trim and uneven walls before installation.": "Planificamos el espacio para abrir cajones, el soporte de repisas, las molduras existentes y las paredes irregulares antes de instalar.",
+    "Aligned doors, clean edges and carefully fitted trim, checked with you during the final walkthrough.": "Puertas alineadas, bordes limpios y molduras bien ajustadas, revisados con usted al finalizar.",
+    "A Clear Written Proposal": "Una propuesta clara por escrito",
+    "Review the layout, materials, installation scope and price before you approve the work.": "Revise la distribución, los materiales, el alcance de la instalación y el precio antes de aprobar el trabajo.",
+    "Talk directly with the craftsmen handling your project, from the first measurements to the final adjustments.": "Hable directamente con los especialistas a cargo de su proyecto, desde las primeras medidas hasta los ajustes finales.",
+    "INSTALLED BY OUR TEAM": "INSTALADO POR NUESTRO EQUIPO",
+    "A closer look at our work.": "Nuestro trabajo, de cerca.",
+    "This walnut-finish walk-in closet was installed by our team. Browse five views of the fitted cabinetry and storage details.": "Nuestro equipo instaló este vestidor en acabado nogal. Explore cinco vistas de los gabinetes y sus detalles de almacenamiento.",
+    "A glass-front tower for display and storage.": "Una torre con frente de vidrio para exhibir y guardar.",
+    "Five drawers with space for folded clothing.": "Cinco cajones con espacio para ropa doblada.",
+    "Double hanging and angled shelves for shoes.": "Barras a dos alturas y repisas inclinadas para zapatos.",
+    "Installation photos from our team's work.": "Fotos de un trabajo instalado por nuestro equipo.",
+    "PLAN YOUR CLOSET": "PLANIFIQUE SU CLÓSET",
+    "Explore more design ideas →": "Explore más ideas de diseño →",
+    "Your home. Anywhere in Central Texas.": "Su hogar. En todo el centro de Texas.",
+    "We come to you for design consultations and installation across Central Texas, including New Braunfels, San Marcos, the Austin area and surrounding communities.": "Vamos a su hogar para consultas de diseño e instalación en todo el centro de Texas, incluyendo New Braunfels, San Marcos, el área de Austin y las comunidades cercanas.",
+    "Don't see your town listed? Share your ZIP code and project details so we can arrange the next step.": "¿No ve su ciudad en la lista? Comparta su código postal y los detalles del proyecto para coordinar el siguiente paso.",
+    "SCHEDULE AN IN-HOME CONSULTATION →": "AGENDE UNA CONSULTA EN SU HOGAR →",
+    "Serving Central Texas": "Atendemos todo el centro de Texas",
+    "And surrounding Central Texas communities.": "Y las comunidades cercanas del centro de Texas.",
+    "In-home consultations across Central Texas": "Consultas a domicilio en todo el centro de Texas",
+    "TEXT US": "ENVÍENOS UN MENSAJE DE TEXTO",
+    "CALL US": "LLÁMENOS",
+    "Austin · San Marcos · New Braunfels · Central Texas": "Austin · San Marcos · New Braunfels · Centro de Texas",
+
     'Explore this service →': 'Explore este servicio →',
     'Cabinet Hardware Installation · Trim & Finish Carpentry': 'Instalación de herrajes · Molduras y carpintería de acabado',
     'Handyman Services': 'Servicios de mantenimiento',
@@ -113,7 +150,7 @@
     'Built by experience, defined by details.': 'Construido con experiencia, definido por los detalles.',
     'SERVICES': 'SERVICIOS', 'Design + install': 'Diseño + instalación', 'COMPANY': 'EMPRESA', 'Our story': 'Nuestra historia', 'Service area': 'Área de servicio',
     'Book a consult': 'Agendar consulta', 'VISIT': 'VISÍTENOS', 'Design studio by appointment': 'Estudio de diseño con cita',
-    '© 2026 Superior Home Solutions TX, LLC. All rights reserved.': '© 2026 Superior Home Solutions TX, LLC. Todos los derechos reservados.',
+    '© 2027 Superior Home Solutions TX, LLC. All rights reserved.': '© 2027 Superior Home Solutions TX, LLC. Todos los derechos reservados.',
     'Licensed & insured · License #000000': 'Con licencia y seguro · Licencia #000000',
     'Hero project photo — finished custom cabinetry, warm light': 'Foto principal: gabinetes a medida terminados, luz cálida',
     'CONTACT': 'CONTACTO', "We'd love to hear": 'Nos encantaría', 'from you.': 'saber de usted.',
@@ -223,7 +260,8 @@
     for (const [re, rep] of PAT) if (re.test(t)) return t.replace(re, rep);
     return null;
   };
-  let lang = localStorage.getItem('shs-lang') || 'en', busy = false;
+  let lang = 'en', busy = false;
+  try { lang = localStorage.getItem('shs-lang') || 'en'; } catch (_) {}
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   function applyNode(n) {
     if (n.nodeType === 3) {
@@ -247,8 +285,9 @@
   function start() { run(); mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); }
   window.SHSi18n = {
     get: () => lang,
-    set(l) { lang = l; localStorage.setItem('shs-lang', l); run(); window.dispatchEvent(new CustomEvent('shs-lang', { detail: l })); }
+    set(l) { lang = l; try { localStorage.setItem('shs-lang', l); } catch (_) {} run(); window.dispatchEvent(new CustomEvent('shs-lang', { detail: l })); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   setTimeout(run, 800); setTimeout(run, 2500);
 })();
+

@@ -37,6 +37,18 @@ async function test(browser,size){
   await page.locator('#services .service-card').first().waitFor({state:'attached',timeout:22000});
   await page.waitForFunction(()=>document.querySelectorAll('#services .service-card').length===7,null,{timeout:20000});
   await checkOverflow(page,size.name+' home');
+  assert((await page.locator('#area').innerText()).includes('New Braunfels'),'New Braunfels coverage missing');
+  assert((await page.locator('#area').innerText()).includes('San Marcos'),'San Marcos coverage missing');
+  assert.equal(await page.locator('#our-work figure').count(),1,'Confirmed installation missing');
+  assert.equal(await page.locator('#projects img[src*="work-closet"]').count(),0,'Installation duplicated as inspiration');
+  await page.locator('#our-work button[aria-label="Next photo"]').click();
+  assert((await page.locator('#our-work').innerText()).includes('2 / 5'),'Installation carousel did not advance');
+  await page.locator('#our-work button[aria-label="Previous photo"]').click();
+  if(size.width>=1000){
+    await page.evaluate(()=>window.scrollTo(0,0));
+    const heroCTA=await page.locator('[data-screen-label="Hero"] a[href="#consult"]').boundingBox();
+    assert(heroCTA.y+heroCTA.height<size.height,'Primary hero CTA below first desktop screen');
+  }
   const labels=await page.locator('#services .service-card').allTextContents();
   for(const name of ['Home Offices','Custom Closets & Wardrobes','Built-ins & Vanities','Custom Pantries','Garage Cabinets & Storage','Laundry Rooms','Mudrooms & Entryways'])
     assert(labels.some(x=>x.includes(name)),size.name+' missing '+name);
@@ -103,6 +115,8 @@ async function test(browser,size){
   await page.waitForTimeout(350);
   console.log('HOME LANGUAGE STATE '+size.name,await page.evaluate(()=>({lang:document.documentElement.lang,stored:localStorage.getItem('shs-lang'),api:!!window.SHSi18n,apiLang:window.SHSi18n?.get?.(),viewport:innerWidth})));
   assert.equal(await page.locator('html').getAttribute('lang'),'es');
+  assert((await page.locator('#our-work').innerText()).includes('INSTALADO POR NUESTRO EQUIPO'),'Installation heading not translated');
+  assert((await page.locator('#area').innerText()).includes('todo el centro de Texas'),'Coverage not translated');
   assert((await page.locator('#services').innerText()).includes('Despensas a medida'),'Spanish pantry missing');
   assert(await page.getByText('Ideas para su espacio',{exact:true}).count()>0,'Inspiration title not translated');
   assert((await page.locator('#consult button[aria-pressed="true"]').allTextContents()).some(x=>x.includes('Gabinetes de garaje')),size.name+' selected service did not translate');
@@ -271,7 +285,7 @@ async function testDecline(browser) {
   } finally { await cx.close(); }
 }
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
  try{
    await testDecline(browser);console.log('PASS analytics opt-out and revocation');
    for(const size of sizes){
@@ -279,11 +293,14 @@ async function testDecline(browser) {
     catch(e){failures.push(size.name+': '+String(e.stack||e.message));console.error('FAIL '+size.name+': '+String(e.stack||e.message));}
    }
  }finally{await browser.close();}
+ if(process.env.QA_CHROMIUM_ONLY!=='1') {
  const safari=await webkit.launch({headless:true});
  try{
    const phone={name:'mobile-webkit',width:390,height:844,isMobile:true,hasTouch:true};
    try{await test(safari,phone);console.log('PASS '+phone.name)}
    catch(e){failures.push(phone.name+': '+String(e.stack||e.message));console.error('FAIL '+phone.name+': '+String(e.stack||e.message));}
  }finally{await safari.close();}
+ }
  if(failures.length)process.exitCode=1;else console.log('ALL DEVICE TESTS PASSED');
 })();
+
